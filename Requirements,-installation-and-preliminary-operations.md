@@ -40,11 +40,11 @@ Finally click on 'START' in the top right-hand corner to launch Ganache. Keep th
 
 The following commands should work without any issues, but if you encounter some IP address or PORT problems, copy the IP of the RPC SERVER, the PORT NUMBER and the NETWORK ID variables (you can see them in the top header of the window, e.g., `127.0.0.1` in `HTTP://127.0.0.1:7545` for the RCP SERVER, `7545` for the PORT NUMBER and `5777` for the NETWORK ID) in the `module.exports[networks][development][host]` configuration value of the `$PATH_TO_REPO_FOLDER/SPARTA/blockchain/truffle-config.js` file (lines 68, 69, 70).
 
-At this stage, the smart contract can be deployed onto the blockchain. To do so, navigate to the `SPARTA/sh` folder, run 
+At this stage, the smart contract can be deployed onto the blockchain. To do so, open a new terminal, navigate to the `SPARTA/sh` folder, and run 
 ```terminal
-edo@SPARTA:/sh#:~$ ./deployment.sh
+edo@ubuntu-home:SPARTA/sh#:~$ ./deployment.sh
 ```
-and wait for the deployment of the contract on-chain.
+and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the .env files inside the CC1 and CCU2.
 
 ## Set up the DMN table
 To specify the decision logic, we use the DMN tables. Table 4 in the paper shows an example of DMN. The corresponding XML file of that DMN is in [](). Otherwise, if you want to specify your decision logic follow the instructions below. 
