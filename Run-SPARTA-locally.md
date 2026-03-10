@@ -80,7 +80,9 @@ edo@tee-terminal2:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu2 --sender_role ccu2
 ## Client compile
 Before making requests to the two CCUs, compile the Client. To do so, open a new terminal, move to the sh folder and run:
 
-CGO_CFLAGS=-I/opt/ego/include CGO_LDFLAGS=-L/opt/ego/lib ego-go build client.go
+```terminal
+edo@tee-terminal:~/SPARTA/sh$ ./compile_client.sh
+```
 
 ## Client sending documents
 
@@ -92,7 +94,7 @@ where `$GANACHE_FILE` is the AppImage file you [installed](https://github.com/ap
 
 **NOTE**: You need IPFS up and running. So, open a new terminal and run:
 ```terminal
-edo@tee-terminal:~/SPARTA/sh$ ipfs daemon
+edo@tee-terminal:~/SPARTA$ ipfs daemon
 ```
 
 **NOTE**: You need the Reuqest Manager up and running. So, move to the sh folder and run:

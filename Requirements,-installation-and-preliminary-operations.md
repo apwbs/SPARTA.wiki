@@ -1,4 +1,4 @@
-- [Start the Docker container](#start-the-docker-container)
+- [Download and run the SPARTA GitHub Repository](#start-the-docker-container)
 - [Generate the SSL Certificates](#generate-the-ssl-certificates)
 - [Set up the smart contract](#set-up-the-smart-contract)
 
@@ -10,18 +10,22 @@ Clone this repo on your computer with
 ```terminal
 edo@ubuntu-home:~$ git clone https://github.com/apwbs/SPARTA.git
 ```
-Move to `SPARTA` as from now on that is the environment from which we operate:
+In our case, we connect to the TEE with SSH. Then, we move to `SPARTA/sh` folder inside the TEE as from now on that is the environment from which we operate:
 ```terminal
-edo@ubuntu-home: cd SPARTA
+edo@tee-terminal:~ cd SPARTA/sh
+```
+At the end we find ourself in this directorty:
+```terminal
+edo@tee-terminal:~/SPARTA/sh$
 ```
 
-For this Wiki, we assume to have two CCUs, namely CCU1 and CCU2. More information can be found in the paper []().
+**NOTE**: For this Wiki, we assume to have two CCUs, namely CCU1 and CCU2. More information can be found in the paper [A TEE-based Approach for Security and Privacy in Decision Support](https://arxiv.org/abs/2509.02413). So, we  assume to have the terminal `edo@tee-terminal1` for CCU1 and the terminal `edo@tee-terminal2` for CCU2.
 
 ## Set up the DMN table
 To specify the decision logic, we use the DMN tables. Table 4 in the paper shows an example of DMN. The corresponding XML file of that DMN is in [XML file](https://github.com/apwbs/SPARTA/blob/main/src/dmnparser/xmls/running_example.xml). Otherwise, if you want to specify your decision logic follow the instructions below. 
 
 ### Download and launch Camunda
-[Download Camunda](https://camunda.com/download/modeler/) in a directory of your choice. The downloaded file is a `.tar.gz` file (e.g., `camunda-modeler-5.44.0-linux-x64.tar.gz`). Extract the file to obtain the corresponding folder (e.g., `camunda-modeler-5.44.0-linux-x64`; we will refer to it as `$CAMUNDA_DIR`). Then open a new terminal and run the following: 
+[Download Camunda](https://camunda.com/download/modeler/) in a directory of your choice in a normal terminal (not inside the TEE, e.g., `edo@ubuntu-home:~$`). The downloaded file is a `.tar.gz` file (e.g., `camunda-modeler-5.44.0-linux-x64.tar.gz`). Extract the file to obtain the corresponding folder (e.g., `camunda-modeler-5.44.0-linux-x64`; we will refer to it as `$CAMUNDA_DIR`). Then open a new terminal and run the following: 
 ```terminal
 edo@ubuntu-home:~$ cd $CAMUNDA_DIR && cd $CAMUNDA_DIR (two times is correct) 
 ``` 
@@ -42,7 +46,7 @@ At this point, click on the blu square inside the rectangular. Fill-in the table
 To transform the just aforementioned XML file corresponding to a DMN table into Go code which will be executed inside the CCU, move inside the sh folder and then run:
 
 ```terminal
-edo@SPARTA:/sh#:~$ ./dmn_parser.sh --xml ../src/dmnparser/xmls/running_example.xml
+edo@tee-terminal:~/SPARTA/sh$ ./dmn_parser.sh --xml ../src/dmnparser/xmls/running_example.xml
 ```
 
 The flag `--xml` allows you to specify the XML file input you want to transform into Go code. You will see an output like:
@@ -56,7 +60,7 @@ This means that the corresponding Go code is in [`PatientPrioritizationWithAggr.
 The structs are the data structures the CCU needs to know to handle the data. We assume that the input data is in the format of a JSON file. Considering the running example of the paper and Table 1, you can find a JSON example of a Patient in [patient.json](https://github.com/apwbs/SPARTA/blob/main/src/inputfiles/patient.json). To generate the corresponding Go struct to be used inside the CCU to handle each Patient, do the following:
 
 ```terminal
-edo@SPARTA:/sh#:~$ ./structgen.sh --struct_name Patient --input_file ../src/inputfiles/patient.json --decision_inputs ../src/dmnparser/xmls/running_example.xml
+edo@tee-terminal:~/SPARTA/sh$ ./structgen.sh --struct_name Patient --input_file ../src/inputfiles/patient.json --decision_inputs ../src/dmnparser/xmls/running_example.xml
 ```
 
 Here, `--struct_name` allows you to decide the name of the data structure, `--input_file` corresponds to the input JSON file representing a Patient, and `--decision_inputs ` is the `.xml` file of the corresponding DMN table. The latter needs to matched the input columns of the DMN table with the fields of the JSON file.
@@ -65,17 +69,19 @@ You will se the resulting Patient structure inside [structs.go](https://github.c
 
 
 ## Generate IPNS Keys
+You need [IPFS](https://ipfs.tech/). More precisely, we use [IPNS](https://docs.ipfs.tech/concepts/ipns/). To install IPFS, [install IPFS](https://docs.ipfs.eth.link/install/command-line/#linux) follow the instructions. 
+
 To genearte the IPNS Keys run:
 
 ```terminal
-edo@SPARTA:~$ ./ipns_key_gen.sh --key_name Patient
+edo@tee-terminal:~/SPARTA/sh$ ./ipns_key_gen.sh --key_name Patient
 ```
 
 With `--key_name` you specify the name of the IPNS Key. In this example, we used the same name of the Structure for easy of use. You will notice that a second IPNS Key with `Light` is automatically created. Both keys are stored in the .env files of the CCUs.
 
 ### Set up the smart contract
 #### Download and launch Ganache
-[Download Ganache](https://archive.trufflesuite.com/ganache/) in a directory of your choice (from now on, `$GANACHE_DIR`). The downloaded file is an app-image executable (e.g., `ganache-2.7.1-linux-x86_64.AppImage`; we will refer to it as `$GANACHE_FILE`). Open a new terminal and run the following: 
+[Download Ganache](https://archive.trufflesuite.com/ganache/) in a directory of your choice in a normal terminal (from now on, `$GANACHE_DIR`). The downloaded file is an app-image executable (e.g., `ganache-2.7.1-linux-x86_64.AppImage`; we will refer to it as `$GANACHE_FILE`). Open a new terminal and run the following: 
 ```terminal
 edo@ubuntu-home:~$ cd $GANACHE_DIR && chmod a+x $GANACHE_FILE
 ``` 
@@ -160,7 +166,7 @@ On the other hand, if you choose the [standard start-up](https://github.com/apwb
 
 At this stage, the smart contract can be deployed onto the blockchain. To do so, open a new terminal, navigate to the `SPARTA/sh` folder, and run 
 ```terminal
-edo@ubuntu-home:SPARTA/sh#:~$ ./deployment.sh
+edo@ubuntu-home:~/SPARTA/sh$ ./deployment.sh
 ```
 and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the `.env` files inside the CC1 and CCU2.
 
@@ -168,7 +174,7 @@ and wait for the deployment of the contract on-chain. This script will also put 
 
 To store on-chain the aforementioned generated IPNS Keys, run:
 ```terminal
-edo@SPARTA:/sh#:~$ ./ipns_key_chain.sh --ccu $CCU#
+edo@tee-terminal:~/SPARTA/sh$ ./ipns_key_chain.sh --ccu $CCU#
 ```
 Where `$CCU#` corresponds to the CCU you want to use to fire the transactions. In this case, you can uses `$CCU1$` or `$CCU2$`.
 
@@ -179,7 +185,7 @@ The last thing to instantiate is the script that receives the client's requests.
 
 To generate the DeSObj from the ALFA file, run the following:
 ```terminal
-edo@SPARTA:/sh#:~$ ./desobj_builder.sh --alfa_script ../src/alfaparser/policy.alfa
+edo@tee-terminal:~/SPARTA/sh$ ./desobj_builder.sh --alfa_script ../src/alfaparser/policy.alfa
 ```
 
 This script automatically updates the `teeserver_receiver.go` script adding the functions to handle, and generates the `desobj.go` script that actually implements the functions inside the ALFA script.
