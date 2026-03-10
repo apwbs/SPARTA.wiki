@@ -15,6 +15,8 @@ Move to `SPARTA` as from now on that is the environment from which we operate:
 edo@ubuntu-home: cd SPARTA
 ```
 
+For this Wiki, we assume to have two CCUs, namely CCU1 and CCU2. More information can be found in the paper []().
+
 ## Set up the DMN table
 To specify the decision logic, we use the DMN tables. Table 4 in the paper shows an example of DMN. The corresponding XML file of that DMN is in [XML file](https://github.com/apwbs/SPARTA/blob/main/src/dmnparser/xmls/running_example.xml). Otherwise, if you want to specify your decision logic follow the instructions below. 
 
@@ -66,7 +68,7 @@ You will se the resulting Patient structure inside [structs.go](https://github.c
 To genearte the IPNS Keys run:
 
 ```terminal
-edo@SPARTA:/sh#:~$ ./ipns_key_gen.sh --key_name Patient
+edo@SPARTA:~$ ./ipns_key_gen.sh --key_name Patient
 ```
 
 With `--key_name` you specify the name of the IPNS Key. In this example, we used the same name of the Structure for easy of use. You will notice that a second IPNS Key with `Light` is automatically created. Both keys are stored in the .env files of the CCUs.

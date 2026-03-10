@@ -41,166 +41,71 @@ edo@SPARTA: ./gen_user_certificates.sh --pub src/teeserver/pubkey/publicKey.pem 
 edo@SPARTA: ./gen_user_certificates.sh --pub src/tee/pubkey/publicKey.pem --attributes certified=CCU2
 ```
 
-## Initialize the MARTSIA-Demo application
+## Prepare CCU phase
+As mentioned above, we have two CCUs in this example, so open two different terminals (e.g., `edo@tee-terminal1` for CCU1 and `edo@tee-terminal2` for CCU2).
 
-Every time you wish to play with MARTSIA, a terminal with the container instance up and running is necessary.
-If you do not have any opened container, neither IPFS, execute this command and **perform the actions above**:
+In such terminals run, respectively:
 ```terminal
-edo@ubuntu-home:~$ docker start martsia_ethereum_container && docker attach martsia_ethereum_container
+edo@tee-terminal1:~/SPARTA/sh$ ./prepare_ccu.sh --ccu ccu1
 ```
-If you encounter a permission error, re-run
+and
 ```terminal
-edo@ubuntu-home:~$ sudo chmod 666 /var/run/docker.sock
+edo@tee-terminal2:~/SPARTA/sh$ ./prepare_ccu.sh --ccu ccu2
 ```
-or create a Docker group to solve the problem once and for all following [this Docker documentation](https://docs.docker.com/engine/install/linux-postinstall/).
+
+## Seed exchange phase
+The seed exchange phase is very important since it allows all the involved CCUs to share the same seed that will be used as a base for all the cryptographic keys generation. This is important since in this way the CCUs will generate the keys deterministically, so the CCUs will be interscambiable. To perform the key exchanges as explain in the paper, you must select which CCU generates the seed and sends it to the ohter. Here we assume that CCU1 generates the sends and sends it to CCU2.
+
+```terminal
+edo@tee-terminal1:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu1 --sender_role ccu1
+```
+and
+```terminal
+edo@tee-terminal2:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu2 --sender_role ccu1
+```
+
+If you prefer that CCU2 generates and send the seed, run:
+```terminal
+edo@tee-terminal1:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu1 --sender_role ccu2
+```
+and
+```terminal
+edo@tee-terminal2:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu2 --sender_role ccu2
+```
+
+## Client compile
+Before making requests to the two CCUs, compile the Client. To do so, open a new terminal, move to the sh folder and run:
+
+CGO_CFLAGS=-I/opt/ego/include CGO_LDFLAGS=-L/opt/ego/lib ego-go build client.go
+
+## Client sending documents
 
 **NOTE**: If you closed Ganache, you also need to restart it and keep the Ganache console and its GUI open. Within a default terminal, navigate to the Ganache folder and run
 ```terminal
-edo@ubuntu-home:~$ ./$GANACHE_FILE
+edo@tee-terminal:~$ ./$GANACHE_FILE
 ```
 where `$GANACHE_FILE` is the AppImage file you [installed](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-smart-contract) and open the [previously created workspace](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache).
 
-Then, run a new Docker instance with
+**NOTE**: You need IPFS up and running. So, install IPFS [install IPFS](https://docs.ipfs.eth.link/install/command-line/#linux) and then open a new terminal and run:
 ```terminal
-edo@ubuntu-home:~$ docker exec -it martsia_ethereum_container bash
+edo@tee-terminal:~$ ipfs daemon
 ```
 
-You can find the following set of default roles in `MARTSIA-Demo/json_files/roles.json`:
-```json
-{
-    "MANUFACTURER": "MANUFACTURER@AUTH1",
-    "INTERNATIONAL_SUPPLIER": ["INTERNATIONAL@AUTH2", "SUPPLIER@AUTH3", "SUPPLIER@AUTH4"],
-    "NATIONAL_CUSTOMS": ["CUSTOMS@AUTH1", "CUSTOMS@AUTH4"],
-    "INTERNATIONAL_CUSTOMS": ["CUSTOMS@AUTH1", "INTERNATIONAL@AUTH2"],
-    "INTERNATIONAL_CARRIER": ["INTERNATIONAL@AUTH3", "CARRIER@AUTH2"]
-}
-```
-If you defined in the `.env` file different actors or you want to change these attributes, feel free to edit this file.
-
-To initialize MARTSIA using a custom metadata file (say, `$CUSTOM_FILE`), within the Docker container, run the following command from the `MARTSIA-Demo/sh_files` folder
-
+**NOTE**: You need the Redis queue up and running. So, move to the sh folder and run:
 ```terminal
-edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh certifications.sh --input $CUSTOM_FILE
+edo@tee-terminal:~$ ipfs daemon
 ```
 
-For example, we initialize MARTSIA using the `roles.json` file in the `MARTSIA-Demo/json_files` folder
-
+## Client sends data
+To send data to the CCU to encrypt it, run:
 ```terminal
-edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh certifications.sh --input ../json_files/roles.json
+edo@tee-terminal:~$ ./write_data.sh --function WritePatientData --input_file ../inputfiles/patient.json --ipnsKey Patient
 ```
 
-This command stores on chain the necessary metadata about all the Readers, including their attributes and blockchain addresses.
-
-The registration of the actors’ metadata triggers the start of a new process instance. You should read among the output lines something like the following
-```
-process instance id: 14925635490112570688
-```
-The process instance identifier will be automatically added to the `MARTSIA-Demo/src/.env` file.
-
-## Initializing Authorities
-
-### Method 1: Multiple Consoles
-
-To initialize the Authorities, move to `MARTSIA-Demo/sh_files` from a regular console (not inside the container) and execute the following command:
-
+## Client asks for decision 
+To ask for a decision to the CCU, run:
 ```terminal
-edo@ubuntu-home/MARTSIA-Demo/sh_files:~$ bash authorities.sh
+edo@tee-terminal:~$ ./decision_suppport.sh --function PatientPrioritizationRE --ipnsKey Patient
 ```
-
-This script will start "n" consoles, depending on how many Authorities there are. At the end of this operation, all the Authorities will be initialized and ready to answer requests for partial decryption keys from the actors.
-
-You should see the Authority servers up and running, listening for partial decryption key requests like this (the IP could be different):
-
-```
-[STARTING] server is starting...
-[LISTENING] Server is listening on 192.168.1.21
-```
-You should leave the consoles in IDLE.
-
-
-### Method 2: Single Console
-
-Alternatively, you can start all Authorities within a single console:
-
-1. Open a new Docker instance:
-   ```terminal
-   edo@ubuntu-home:~$ docker exec -it martsia_ethereum_container bash
-   ```
-2. Change directory:
-   ```terminal
-   edo@docker-container:#:~$ cd /MARTSIA-Demo/sh_files
-   ```
-3. Run the alternative script:
-   ```terminal
-   edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh authorities_Single_Console.sh
-   ```
-
-This method keeps all Authority processes within a single console instead of opening multiple terminal instances. Also in this case, you should leave the console in IDLE.
-
-## Document ciphering
-The text documents or binary files to be encrypted must be saved into a folder (from now on, `$PATH_TO_INPUTFILES_FOLDER`). In this example, we use the `MARTSIA-Demo/input_files` folder, where four example items are preloaded (`export_document_slice1.pdf`, `export_document_slice2.pdf`, `export_document_slice3.pdf` and `export_document_slice4.pdf`).
-
-A set of default policies to access the items is saved in the `MARTSIA-Demo/json_files/policies.json` file:
-```json
-{
-    "export_document_slice1.pdf": "(CUSTOMS@AUTH1 or ((SUPPLIER@AUTH3 and INTERNATIONAL@AUTH2) or MANUFACTURER@AUTH1 or (CARRIER@AUTH2 and INTERNATIONAL@AUTH3)))",
-    "export_document_slice2.pdf": "(CUSTOMS@AUTH1 or (SUPPLIER@AUTH4 and INTERNATIONAL@AUTH2))",
-    "export_document_slice3.pdf": "((SUPPLIER@2+ and INTERNATIONAL@AUTH2) or MANUFACTURER@AUTH1)",
-    "export_document_slice4.pdf": "(CUSTOMS@AUTH1 or ((SUPPLIER@AUTH3 and INTERNATIONAL@AUTH2) or MANUFACTURER@AUTH1))"
-}
-
-```
-You can write your own policies, but they must be in a `.json` format, structured like the lines above (one policy per filename, which we assume to be unique). More details about the syntax can be found in [this paper](https://arxiv.org/abs/2303.17977). We shall refer to the policy file as `$POLICIES_FILE`.
-
-
-To retrieve the necessary public parameters for the encryption phase and to encrypt the files, run the following command from a Docker instance within `MARTSIA-Demo/sh_files`
-```terminal
-edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh cipher.sh --sender_name $SENDER_NAME --input $PATH_TO_INPUTFILES_FOLDER --policies $POLICIES_FILE
-``` 
-For example, we make the "INTERNATIONAL_SUPPLIER" actor request the encryption of all files in `../input_files/` with the `../json_files/policies.json` policies with the following command 
-```terminal
-edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh cipher.sh --sender_name INTERNATIONAL_SUPPLIER --input ../input_files/ --policies ../json_files/policies.json
-```
-In the terminal where the "INTERNATIONAL_SUPPLIER" is running you can see the id's associated to every file (in the MARTSIA context, _slices_), along with the message id, the IPFS hash and the transaction hash. For example:
-```
-slice id export_document_slice1.pdf: 10965784126362483592
-slice id export_document_slice2.pdf: 11205656448068653371
-slice id export_document_slice3.pdf: 15419486383036832529
-slice id export_document_slice4.pdf: 14387292692100591537
-message id: 10136057625040568760
-ipfs hash: QmTZGG1upERrfc2zFENB3LsSmnmjx9vTFehGFwNU3z5BEp
-tx_hash: 0x835e3b46d75ea6cebb695d01a308837691a4dbf01cef922bae8e62aad25d94d9
-```
-If you wish, you can keep somewhere the message ID (henceforth, `$MESSAGE_ID`) and the slice IDs (henceforth, `$SLICE_ID)` to decipher the documents later. Alternatively, a simpler method for deciphering will be explained later.
-
-If you want to see the encrypted document stored on IPFS, from within a terminal that has an open container, run the following command
-```terminal
-edo@docker-container:~$ ipfs cat $IPFS_HASH
-```
-Where `$IPFS_HASH` is the value ipfs hash from the last script.
-For example: `ipfs cat QmTZGG1upERrfc2zFENB3LsSmnmjx9vTFehGFwNU3z5BEp`.
-
-It is absolutely incomprehensible, isn't it?
-
-
-## Access to data
-This last step can be seen as two separated phases. First, the Reader asks each Authority for the portion of the final decryption key (partial decryption key) that they are responsible for generating. In the second phase, the Reader merges all the partial keys to create the final decryption key, enabling access to the documents. To simplify these steps we merged them together in a single command.
-
- To read the decrypted data, if needed, open a new Docker instance with 
-```terminal
-edo@ubuntu-home:~$ docker exec -it martsia_ethereum_container bash
-```
-
-Move to `MARTSIA-Demo/sh_files` and run
-```terminal
-edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh decipher.sh --message_id $MESSAGE_ID --slice_id $SLICE_ID --requester_name $READER_NAME --output_folder $PATH_TO_OUTPUT_FOLDER
-```
-`$MESSAGE_ID` is the identifier of the message and `$SLICE_ID` the item you wish to inspect. As mentioned earlier, for simplicity, in this demo, the `$MESSAGE_ID` can be specified either with the numeric identifier itself or directly as the string "last_message_id". The `$SLICE_ID` instead can be provided again as numeric identifier, as "sliceX" where X is the slice number or directly by the name of the file encrypted. `$READER_NAME` instead is the name of the Reader who is performing the action.
-
-For example 
-```terminal
-edo@docker-container:/MARTSIA-Demo/sh_files#:~$ sh decipher.sh --message_id last_message_id --slice_id slice1 --requester_name MANUFACTURER --output_folder ../output_files/
-```
-If the policy allows it, you will see the requested item in clear in the output folder you specified. 
 
 That’s it. Have fun!
