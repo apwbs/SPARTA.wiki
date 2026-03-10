@@ -1,44 +1,48 @@
-- [Set the environment](#set-the-environment)
-- [Initialize the SPARTA application](#initialize-the-sparta-application)
-- [Document ciphering](#document-ciphering)
-- [Access to data](#access-to-data)
+- [Set up the Certification Authority](#set-the-ca)
+- [Generate public and private keys for users](#generate-users-keys)
+- [Generate certificates for users by the CA](#generate-users-certificates)
+- [Prepare CCU](#prepare-ccu)
+- [Seed exchange phase](#seed-exchange)
+- [Client compile](#client-compile)
+- [Client sending documents](#client-data-sending)
+- [Client asks for decision](#client-decision-support)
 
 ## Set up the Certification Authority
 
 The first thing to do is to instantiate the Certification Authority (CA) since it is responsible for generating all users' certificates. To do so, move to the sh folder with:
 ```terminal
-edo@SPARTA: cd sh
+edo@tee-terminal:~/SPARTA/sh$ cd sh
 ```
 and run 
 ```terminal
-edo@SPARTA: sh start_ca.sh
+edo@tee-terminal:~/SPARTA/sh$ sh start_ca.sh
 ```
 In this way, the private and public key of the CA will be generated in `src/certauth/privkey` and `src/certauth/pubkey`, respectively. The CA uses its private key to sign the users' certificates, while its public key will be used to check certificates validity by the other users. 
 
 ## Generate public and private keys for users
 This key pair is a ECDSA key pair used to sign and verify signatures. In this example, the users will be the Client, the CC1 and the CC2. Starting from the client, run the following the generate public and private keys.
 ```terminal
-edo@SPARTA: ./gen_user_keys.sh --pub src/client/pubkey/publicKey.pem --priv src/client/privkey/privateKey.pem
+edo@tee-terminal:~/SPARTA/sh$ ./gen_user_keys.sh --pub src/client/pubkey/publicKey.pem --priv src/client/privkey/privateKey.pem
 ```
 Then, run these commands for the CC1 and CC2, respectively.
 ```terminal
-edo@SPARTA: ./gen_user_keys.sh --pub src/teeserver/pubkey/publicKey.pem --priv src/teeserver/privkey/privateKey.pem
+edo@tee-terminal:~/SPARTA/sh$ ./gen_user_keys.sh --pub src/teeserver/pubkey/publicKey.pem --priv src/teeserver/privkey/privateKey.pem
 ```
 ```terminal
-edo@SPARTA: ./gen_user_keys.sh --pub src/tee/pubkey/publicKey.pem --priv src/tee/privkey/privateKey.pem
+edo@tee-terminal:~/SPARTA/sh$ ./gen_user_keys.sh --pub src/tee/pubkey/publicKey.pem --priv src/tee/privkey/privateKey.pem
 ```
 
 ## Generate certificates for users by the CA
 To generate the certificates for the users (client, CC1 and CC2) with the desired attributes. Change the attributes accordingly to your scenario. An example of such certificate is the listing 1 in the paper. It represents the certificate for the client, and the same attributes are used here. 
 ```terminal
-edo@SPARTA: ./gen_user_certificates.sh --pub src/client/pubkey/publicKey.pem --attributes IdentificationNumber="IT-001-2000",Role="MedicalHub",Country="Italy",IDCheck=True
+edo@tee-terminal:~/SPARTA/sh$ ./gen_user_certificates.sh --pub src/client/pubkey/publicKey.pem --attributes IdentificationNumber="IT-001-2000",Role="MedicalHub",Country="Italy",IDCheck=True
 ```
 Then, run these commands for the CC1 and CC2, respectively.
 ```terminal
-edo@SPARTA: ./gen_user_certificates.sh --pub src/teeserver/pubkey/publicKey.pem --attributes certified=CCU1
+edo@tee-terminal:~/SPARTA/sh$ ./gen_user_certificates.sh --pub src/teeserver/pubkey/publicKey.pem --attributes certified=CCU1
 ```
 ```terminal
-edo@SPARTA: ./gen_user_certificates.sh --pub src/tee/pubkey/publicKey.pem --attributes certified=CCU2
+edo@tee-terminal:~/SPARTA/sh$ ./gen_user_certificates.sh --pub src/tee/pubkey/publicKey.pem --attributes certified=CCU2
 ```
 
 ## Prepare CCU phase
@@ -82,30 +86,30 @@ CGO_CFLAGS=-I/opt/ego/include CGO_LDFLAGS=-L/opt/ego/lib ego-go build client.go
 
 **NOTE**: If you closed Ganache, you also need to restart it and keep the Ganache console and its GUI open. Within a default terminal, navigate to the Ganache folder and run
 ```terminal
-edo@tee-terminal:~$ ./$GANACHE_FILE
+edo@ubuntu-home:/GANACHE_DIR#:~$ ./$GANACHE_FILE
 ```
 where `$GANACHE_FILE` is the AppImage file you [installed](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-smart-contract) and open the [previously created workspace](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache).
 
-**NOTE**: You need IPFS up and running. So, install IPFS [install IPFS](https://docs.ipfs.eth.link/install/command-line/#linux) and then open a new terminal and run:
+**NOTE**: You need IPFS up and running. So, open a new terminal and run:
 ```terminal
-edo@tee-terminal:~$ ipfs daemon
+edo@tee-terminal:~/SPARTA/sh$ ipfs daemon
 ```
 
-**NOTE**: You need the Redis queue up and running. So, move to the sh folder and run:
+**NOTE**: You need the Reuqest Manager up and running. So, move to the sh folder and run:
 ```terminal
-edo@tee-terminal:~$ ipfs daemon
+edo@tee-terminal:~/SPARTA/sh$ ./run_queue.sh
 ```
 
-## Client sends data
+### Client sends data
 To send data to the CCU to encrypt it, run:
 ```terminal
-edo@tee-terminal:~$ ./write_data.sh --function WritePatientData --input_file ../inputfiles/patient.json --ipnsKey Patient
+edo@tee-terminal:~/SPARTA/sh$ ./write_data.sh --function WritePatientData --input_file ../inputfiles/patient.json --ipnsKey Patient
 ```
 
-## Client asks for decision 
+## Client asks for decision
 To ask for a decision to the CCU, run:
 ```terminal
-edo@tee-terminal:~$ ./decision_suppport.sh --function PatientPrioritizationRE --ipnsKey Patient
+edo@tee-terminal:~/SPARTA/sh$ ./decision_suppport.sh --function PatientPrioritizationRE --ipnsKey Patient
 ```
 
 That’s it. Have fun!
