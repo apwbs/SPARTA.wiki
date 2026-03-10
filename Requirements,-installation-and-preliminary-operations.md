@@ -150,11 +150,11 @@ IPNS_KEY_CARRIER_LIGHT="k51qzi5uqu5djds2w5q3eyqorhlax8dwbmkie9p1bxoffpcvr5samawc
 IPNS_KEY_VACCINATIONCENTER="k51qzi5uqu5djmpzv2pw4j3psl7b7n3br5qayuoeyci8g7qm33h55pwwk18tjy"
 IPNS_KEY_VACCINATIONCENTER_LIGHT="k51qzi5uqu5dmael7ht4mi0znho2uob9hnnny3k0425iqvnrdlxoyu4crbgj6e"
 ```
-These pre-built addresses and private keys are from the accounts generated within the Ganache workspace from the Mnemonic of the [simplified start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache).
+These pre-built addresses and private keys are from the accounts generated within the Ganache workspace from the Mnemonic of the [simplified start-up](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache).
 
-If you choose the [simplified start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache), it should already be ready to run with the right accounts from Ganache. The only difference should be the value of the parameter "CONTRACT_ADDRESS_MARTSIA". 
+If you choose the [simplified start-up](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache), it should already be ready to run with the right accounts from Ganache. The only difference should be the value of the parameter "CONTRACT_ADDRESS_SPARTA". 
 
-On the other hand, if you choose the [standard start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache), you need to modify the file and provide for each role a configuration address/key pair from Ganache. In Ganache, the addresses are in clear and the associated private keys can be found by clicking on the key icons to the right. This procedure may require a few copy-paste rounds. Please make sure to put the right values in the right spots!
+On the other hand, if you choose the [standard start-up](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache), you need to modify the file and provide for each role a configuration address/key pair from Ganache. In Ganache, the addresses are in clear and the associated private keys can be found by clicking on the key icons to the right. This procedure may require a few copy-paste rounds. Please make sure to put the right values in the right spots!
 
 At this stage, the smart contract can be deployed onto the blockchain. To do so, open a new terminal, navigate to the `SPARTA/sh` folder, and run 
 ```terminal
