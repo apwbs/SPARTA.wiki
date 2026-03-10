@@ -15,37 +15,6 @@ Move to `SPARTA` as from now on that is the environment from which we operate:
 edo@ubuntu-home: cd SPARTA
 ```
 
-## Set up the smart contract
-### Download and launch Ganache
-[Download Ganache](https://archive.trufflesuite.com/ganache/) in a directory of your choice (from now on, `$GANACHE_DIR`). The downloaded file is an app-image executable (e.g., `ganache-2.7.1-linux-x86_64.AppImage`; we will refer to it as `$GANACHE_FILE`). Open a new terminal and run the following: 
-```terminal
-edo@ubuntu-home:~$ cd $GANACHE_DIR && chmod a+x $GANACHE_FILE
-``` 
-At this stage, we can launch Ganache:
-```terminal
-edo@ubuntu-home:/GANACHE_DIR#:~$ ./$GANACHE_FILE
-```
-A new Ganache instance should be running now. 
-
-### Deploy the smart contract locally on Ganache
-Now click 'NEW WORKSPACE' and choose a name of your choice.
-
-For this tutorial, you can initiate Ganache in two ways:
-
-1) **Simplified start-up**: go to the 'ACCOUNTS & KEYS' section and enter the Mnemonic `web solution image miss whip bundle genius thumb foot expand peanut crack`. In this way, you will not have to perform a cumbersome step of copying and pasting addresses and private keys afterwards.
-
-2) **Standard start-up**: start Ganache without setting any options. Further copy-and-paste steps for addresses and private keys will be required afterwards.
-
-Finally click on 'START' in the top right-hand corner to launch Ganache. Keep the Ganache console and its GUI open for the upcoming steps.
-
-The following commands should work without any issues, but if you encounter some IP address or PORT problems, copy the IP of the RPC SERVER, the PORT NUMBER and the NETWORK ID variables (you can see them in the top header of the window, e.g., `127.0.0.1` in `HTTP://127.0.0.1:7545` for the RCP SERVER, `7545` for the PORT NUMBER and `5777` for the NETWORK ID) in the `module.exports[networks][development][host]` configuration value of the `$PATH_TO_REPO_FOLDER/SPARTA/blockchain/truffle-config.js` file (lines 68, 69, 70).
-
-At this stage, the smart contract can be deployed onto the blockchain. To do so, open a new terminal, navigate to the `SPARTA/sh` folder, and run 
-```terminal
-edo@ubuntu-home:SPARTA/sh#:~$ ./deployment.sh
-```
-and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the .env files inside the CC1 and CCU2.
-
 ## Set up the DMN table
 To specify the decision logic, we use the DMN tables. Table 4 in the paper shows an example of DMN. The corresponding XML file of that DMN is in [XML file](https://github.com/apwbs/SPARTA/blob/main/src/dmnparser/xmls/running_example.xml). Otherwise, if you want to specify your decision logic follow the instructions below. 
 
@@ -91,6 +60,37 @@ edo@SPARTA:/sh#:~$ ./structgen.sh --struct_name Patient --input_file ../src/inpu
 Here, `--struct_name` allows you to decide the name of the data structure, `--input_file` corresponds to the input JSON file representing a Patient, and `--decision_inputs ` is the `.xml` file of the corresponding DMN table. The latter needs to matched the input columns of the DMN table with the fields of the JSON file.
 
 You will se the resulting Patient structure inside [structs.go](https://github.com/apwbs/SPARTA/blob/main/src/utils/structures/structs.go). As you can notice, also a `Light` version of the same structure is generated. This lighter version is composed by the fields that are necessary for the decision. In this example, `patient.json` has a lot more fields than the necessary ones for making the decision (the columns of the DMN table). To save memory space, as repored in the evaluation phase of the paper, we automatically generate a lighter version of the structure to store only the fields necessary for the decision.
+
+## Set up the smart contract
+### Download and launch Ganache
+[Download Ganache](https://archive.trufflesuite.com/ganache/) in a directory of your choice (from now on, `$GANACHE_DIR`). The downloaded file is an app-image executable (e.g., `ganache-2.7.1-linux-x86_64.AppImage`; we will refer to it as `$GANACHE_FILE`). Open a new terminal and run the following: 
+```terminal
+edo@ubuntu-home:~$ cd $GANACHE_DIR && chmod a+x $GANACHE_FILE
+``` 
+At this stage, we can launch Ganache:
+```terminal
+edo@ubuntu-home:/GANACHE_DIR#:~$ ./$GANACHE_FILE
+```
+A new Ganache instance should be running now. 
+
+### Deploy the smart contract locally on Ganache
+Now click 'NEW WORKSPACE' and choose a name of your choice.
+
+For this tutorial, you can initiate Ganache in two ways:
+
+1) **Simplified start-up**: go to the 'ACCOUNTS & KEYS' section and enter the Mnemonic `web solution image miss whip bundle genius thumb foot expand peanut crack`. In this way, you will not have to perform a cumbersome step of copying and pasting addresses and private keys afterwards.
+
+2) **Standard start-up**: start Ganache without setting any options. Further copy-and-paste steps for addresses and private keys will be required afterwards.
+
+Finally click on 'START' in the top right-hand corner to launch Ganache. Keep the Ganache console and its GUI open for the upcoming steps.
+
+The following commands should work without any issues, but if you encounter some IP address or PORT problems, copy the IP of the RPC SERVER, the PORT NUMBER and the NETWORK ID variables (you can see them in the top header of the window, e.g., `127.0.0.1` in `HTTP://127.0.0.1:7545` for the RCP SERVER, `7545` for the PORT NUMBER and `5777` for the NETWORK ID) in the `module.exports[networks][development][host]` configuration value of the `$PATH_TO_REPO_FOLDER/SPARTA/blockchain/truffle-config.js` file (lines 68, 69, 70).
+
+At this stage, the smart contract can be deployed onto the blockchain. To do so, open a new terminal, navigate to the `SPARTA/sh` folder, and run 
+```terminal
+edo@ubuntu-home:SPARTA/sh#:~$ ./deployment.sh
+```
+and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the .env files inside the CC1 and CCU2.
 
 ## Generate and store on-chain the IPNS Keys
 To genearte the IPNS Keys run:
