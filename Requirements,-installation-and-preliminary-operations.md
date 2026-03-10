@@ -61,8 +61,18 @@ Here, `--struct_name` allows you to decide the name of the data structure, `--in
 
 You will se the resulting Patient structure inside [structs.go](https://github.com/apwbs/SPARTA/blob/main/src/utils/structures/structs.go). As you can notice, also a `Light` version of the same structure is generated. This lighter version is composed by the fields that are necessary for the decision. In this example, `patient.json` has a lot more fields than the necessary ones for making the decision (the columns of the DMN table). To save memory space, as repored in the evaluation phase of the paper, we automatically generate a lighter version of the structure to store only the fields necessary for the decision.
 
-## Set up the smart contract
-### Download and launch Ganache
+
+## Generate IPNS Keys
+To genearte the IPNS Keys run:
+
+```terminal
+edo@SPARTA:/sh#:~$ ./ipns_key_gen.sh --key_name Patient
+```
+
+With `--key_name` you specify the name of the IPNS Key. In this example, we used the same name of the Structure for easy of use. You will notice that a second IPNS Key with `Light` is automatically created. Both keys are stored in the .env files of the CCUs.
+
+### Set up the smart contract
+#### Download and launch Ganache
 [Download Ganache](https://archive.trufflesuite.com/ganache/) in a directory of your choice (from now on, `$GANACHE_DIR`). The downloaded file is an app-image executable (e.g., `ganache-2.7.1-linux-x86_64.AppImage`; we will refer to it as `$GANACHE_FILE`). Open a new terminal and run the following: 
 ```terminal
 edo@ubuntu-home:~$ cd $GANACHE_DIR && chmod a+x $GANACHE_FILE
@@ -73,7 +83,7 @@ edo@ubuntu-home:/GANACHE_DIR#:~$ ./$GANACHE_FILE
 ```
 A new Ganache instance should be running now. 
 
-### Deploy the smart contract locally on Ganache
+#### Deploy the smart contract locally on Ganache
 Now click 'NEW WORKSPACE' and choose a name of your choice.
 
 For this tutorial, you can initiate Ganache in two ways:
@@ -86,34 +96,88 @@ Finally click on 'START' in the top right-hand corner to launch Ganache. Keep th
 
 The following commands should work without any issues, but if you encounter some IP address or PORT problems, copy the IP of the RPC SERVER, the PORT NUMBER and the NETWORK ID variables (you can see them in the top header of the window, e.g., `127.0.0.1` in `HTTP://127.0.0.1:7545` for the RCP SERVER, `7545` for the PORT NUMBER and `5777` for the NETWORK ID) in the `module.exports[networks][development][host]` configuration value of the `$PATH_TO_REPO_FOLDER/SPARTA/blockchain/truffle-config.js` file (lines 68, 69, 70).
 
+#### Set the environment
+After deploying the contract, move to the `SPARTA/src` folder and open the .env file with a text editor as follows
+```terminal
+edo@SPARTA:src/teeserver#:~$ nano .env
+```
+Below, you can find a default example of which entries the file must contain with regards to the running example of the paper:
+```python
+# Path to the public key of the Certification Authority
+CA_CERT_PATH="<path_to_ca_public_key>"
+
+# Blockchain environment
+CONTRACT_ADDRESS_SPARTA="<smart_contract_address>"
+ETHEREUM_NODE_URL="<http_blockchain_url>"
+CCU_BLOCKCHAIN_ADDRESS="<address>"
+CCU_BLOCKCHAIN_PRIVATE_KEY="<key>"
+
+# IPNS Keys
+# The IPNS Keys generated will be displayed here. We put here some examples.
+IPNS_KEY_PATIENT="<ipns_key>"
+IPNS_KEY_PATIENT_LIGHT="ipns_key"
+
+IPNS_KEY_CARRIER="<ipns_key>"
+IPNS_KEY_CARRIER_LIGHT="<ipns_key>"
+
+IPNS_KEY_VACCINATIONCENTER="<ipns_key>"
+IPNS_KEY_VACCINATIONCENTER_LIGHT="<ipns_key>"
+```
+Here we have the association between private keys and addresses to the core components of MARTSIA and its actors (please find more information about their functionalities on the [MARTSIA conference paper](https://arxiv.org/abs/2303.17977) and on the [MARTSIA extended paper](https://arxiv.org/abs/2308.03791)).
+
+The constants associated with the actors are all in the form `<ACTOR>_ADDRESS` and `<ACTOR>_PRIVATEKEY`.
+
+**Notice** that the private keys are _not_ supposed to be stored in a file in-clear in production environments. We do so in this demo for the sake of simplicity.
+
+By default, the file should appear as follows
+```python
+# Path to the public key of the Certification Authority
+CA_CERT_PATH="../certauth/pubkey/ca_cert.pem"
+
+# Blockchain environment
+CONTRACT_ADDRESS_SPARTA="0xB0F2E5c0E6ca8Ebfea09485396191EBdDdebc8Fd"
+ETHEREUM_NODE_URL="HTTP://127.0.0.1:7545"
+CCU_BLOCKCHAIN_ADDRESS="0x4F2d283adCC843F3617ca96E2AE91f540840DFaE"
+CCU_BLOCKCHAIN_PRIVATE_KEY="0x59d9d9cea7961ed06862815be296328a93dcf22cc832ad0b2fadd515a8d34bc0"
+
+# IPNS Keys
+IPNS_KEY_PATIENT="k51qzi5uqu5dhlky58m52l649552wm6zh3wtxxxtsjj0g6pnz5ioownznmi8j9"
+IPNS_KEY_PATIENT_LIGHT="k51qzi5uqu5dhv4cblr6kcp2zfbm68jdjvlbor0fgxx3ifega26gnhlm189fpb"
+
+IPNS_KEY_CARRIER="k51qzi5uqu5dgm131h44l15ryfsutrnfnf9njisebz1vxjszs56lq6lgq5ib5d"
+IPNS_KEY_CARRIER_LIGHT="k51qzi5uqu5djds2w5q3eyqorhlax8dwbmkie9p1bxoffpcvr5samawccmi8u7"
+
+IPNS_KEY_VACCINATIONCENTER="k51qzi5uqu5djmpzv2pw4j3psl7b7n3br5qayuoeyci8g7qm33h55pwwk18tjy"
+IPNS_KEY_VACCINATIONCENTER_LIGHT="k51qzi5uqu5dmael7ht4mi0znho2uob9hnnny3k0425iqvnrdlxoyu4crbgj6e"
+```
+These pre-built addresses and private keys are from the accounts generated within the Ganache workspace from the Mnemonic of the [simplified start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache).
+
+If you choose the [simplified start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache), it should already be ready to run with the right accounts from Ganache. The only difference should be the value of the parameter "CONTRACT_ADDRESS_MARTSIA". 
+
+On the other hand, if you choose the [standard start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache), you need to modify the file and provide for each role a configuration address/key pair from Ganache. In Ganache, the addresses are in clear and the associated private keys can be found by clicking on the key icons to the right. This procedure may require a few copy-paste rounds. Please make sure to put the right values in the right spots!
+
 At this stage, the smart contract can be deployed onto the blockchain. To do so, open a new terminal, navigate to the `SPARTA/sh` folder, and run 
 ```terminal
 edo@ubuntu-home:SPARTA/sh#:~$ ./deployment.sh
 ```
-and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the .env files inside the CC1 and CCU2.
+and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the `.env` files inside the CC1 and CCU2.
 
-## Generate and store on-chain the IPNS Keys
-To genearte the IPNS Keys run:
+## Store the IPNS Keys on-chain
 
+To store on-chain the aforementioned generated IPNS Keys, run:
 ```terminal
-edo@SPARTA:/sh#:~$ ./ipns_key_gen.sh --key_name Patient
+edo@SPARTA:/sh#:~$ ./ipns_key_chain.sh --ccu $CCU#
 ```
+Where `$CCU#` corresponds to the CCU you want to use to fire the transactions. In this case, you can uses `$CCU1$` or `$CCU2$`.
 
-With `--key_name` you specify the name of the IPNS Key. In this example, we used the same name of the Structure for easy of use. You will notice that a second IPNS Key with `Light` is automatically created. Both keys are stored in the .env files of the CCUs.
-
-To store on-chain these IPNS Keys, run:
-```terminal
-edo@SPARTA:/sh#:~$ ./ipns_key_chain.sh
-```
-
-This script automatically looks for all the IPNS Keys inside the .env file of the invoked CCU and stores them on-chain.
+This script automatically looks for all the IPNS Keys inside the `.env` file of the invoked CCU and stores them on-chain.
 
 ## Set up the requests receiver
 The last thing to instantiate is the script that receives the client's requests. An example is the DeSObj you can find in the Listing 4 of the paper. That Listing 4 shows the corresponding decision function invoked by the user. As specified in the step above, the name of the policy must be the same of the DMN table. For example, the DMN in the step before is named `PatientPrioritizationWithAggr`, so the name in the ALFA policy is policy `PatientPrioritizationWithAggr{ [...] }`. 
 
 To generate the DeSObj from the ALFA file, run the following:
 ```terminal
-edo@SPARTA:/sh#:~$ ./desobj_builder.sh --policy ../src/alfaparser/policy.alfa
+edo@SPARTA:/sh#:~$ ./desobj_builder.sh --alfa_script ../src/alfaparser/policy.alfa
 ```
 
 This script automatically updates the `teeserver_receiver.go` script adding the functions to handle, and generates the `desobj.go` script that actually implements the functions inside the ALFA script.

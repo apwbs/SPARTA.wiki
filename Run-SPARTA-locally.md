@@ -1,58 +1,34 @@
 - [Set the environment](#set-the-environment)
-- [Initialize the MARTSIA-Demo application](#initialize-the-martsia-demo-application)
+- [Initialize the SPARTA application](#initialize-the-sparta-application)
 - [Document ciphering](#document-ciphering)
 - [Access to data](#access-to-data)
 
 ## Set the environment
-After deploying the contract, move to the `MARTSIA-Demo/src` folder and open the .env file with a text editor as follows
+After deploying the contract, move to the `SPARTA/src` folder and open the .env file with a text editor as follows
 ```terminal
-edo@docker-container:/MARTSIA-Demo/src#:~$ nano .env
+edo@SPARTA:src/teeserver#:~$ nano .env
 ```
-(The container comes endowed with `nano`, but feel free to install alternative IDEs of your choice).
-Below, you can find a default example of which entries the file must contain:
+Below, you can find a default example of which entries the file must contain with regards to the running example of the paper:
 ```python
-# Smart Contract Address
-CONTRACT_ADDRESS_MARTSIA="<smart_contract_address>"
+# Path to the public key of the Certification Authority
+CA_CERT_PATH="<path_to_ca_public_key>"
 
-# Environment variables
-HEADER=64
-SERVER_SNI_HOSTNAME="<common_name>"
+# Blockchain environment
+CONTRACT_ADDRESS_SPARTA="<smart_contract_address>"
+ETHEREUM_NODE_URL="<http_blockchain_url>"
+CCU_BLOCKCHAIN_ADDRESS="<address>"
+CCU_BLOCKCHAIN_PRIVATE_KEY="<key>"
 
-# Fill in the following names, addresses and keys
-AUTHORITY1_NAME="<name1>"
-AUTHORITY1_ADDRESS="<address1>"
-AUTHORITY1_PRIVATEKEY="<key1>"
+# IPNS Keys
+# The IPNS Keys generated will be displayed here. We put here some examples.
+IPNS_KEY_PATIENT="<ipns_key>"
+IPNS_KEY_PATIENT_LIGHT="ipns_key"
 
-AUTHORITY2_NAME="<name2>"
-AUTHORITY2_ADDRESS="<address2>"
-AUTHORITY2_PRIVATEKEY="<key2>"
+IPNS_KEY_CARRIER="<ipns_key>"
+IPNS_KEY_CARRIER_LIGHT="<ipns_key>"
 
-AUTHORITY3_NAME="<name3>"
-AUTHORITY3_ADDRESS="<address3>"
-AUTHORITY3_PRIVATEKEY="<key3>"
-
-AUTHORITY4_NAME="<name4>"
-AUTHORITY4_ADDRESS="<address4>"
-AUTHORITY4_PRIVATEKEY="<key4>"
-
-CERTIFIER_ADDRESS="<address5>"
-CERTIFIER_PRIVATEKEY="<key5>"
-
-# Add addresses and private keys of the actors involved in your run below (change the actor names, if need be)
-MANUFACTURER_ADDRESS="<address6>"
-MANUFACTURER_PRIVATEKEY="<key6>"
-
-INTERNATIONAL_SUPPLIER_ADDRESS="<address7>"
-INTERNATIONAL_SUPPLIER_PRIVATEKEY="<key7>"
-
-NATIONAL_CUSTOMS_ADDRESS="<address8>"
-NATIONAL_CUSTOMS_PRIVATEKEY="<key8>"
-
-INTERNATIONAL_CUSTOMS_ADDRESS="<address9>"
-INTERNATIONAL_CUSTOMS_PRIVATEKEY="<key9>"
-
-INTERNATIONAL_CARRIER_ADDRESS="<address10>"
-INTERNATIONAL_CARRIER_PRIVATEKEY="<key10>"
+IPNS_KEY_VACCINATIONCENTER="<ipns_key>"
+IPNS_KEY_VACCINATIONCENTER_LIGHT="<ipns_key>"
 ```
 Here we have the association between private keys and addresses to the core components of MARTSIA and its actors (please find more information about their functionalities on the [MARTSIA conference paper](https://arxiv.org/abs/2303.17977) and on the [MARTSIA extended paper](https://arxiv.org/abs/2308.03791)).
 
@@ -62,48 +38,24 @@ The constants associated with the actors are all in the form `<ACTOR>_ADDRESS` a
 
 By default, the file should appear as follows
 ```python
-# Smart Contract Address
-CONTRACT_ADDRESS_MARTSIA="0x3D163a2e9AbD5142FB118C44204e9556d1a61C19"
+# Path to the public key of the Certification Authority
+CA_CERT_PATH="../certauth/pubkey/ca_cert.pem"
 
-# Environment variables
-HEADER=64
-SERVER_SNI_HOSTNAME="DI-Sapienza"
+# Blockchain environment
+CONTRACT_ADDRESS_SPARTA="0xB0F2E5c0E6ca8Ebfea09485396191EBdDdebc8Fd"
+ETHEREUM_NODE_URL="HTTP://127.0.0.1:7545"
+CCU_BLOCKCHAIN_ADDRESS="0x4F2d283adCC843F3617ca96E2AE91f540840DFaE"
+CCU_BLOCKCHAIN_PRIVATE_KEY="0x59d9d9cea7961ed06862815be296328a93dcf22cc832ad0b2fadd515a8d34bc0"
 
-# Names, addresses and keys
-AUTHORITY1_NAME="AUTH1"
-AUTHORITY1_ADDRESS="0x990B35b0946844c93A5cCdB2Cf2E1bCCE775b973"
-AUTHORITY1_PRIVATEKEY="0x82edae5058787369345860519751063348d9e2f096c4900c41d4953b3158d024"
+# IPNS Keys
+IPNS_KEY_PATIENT="k51qzi5uqu5dhlky58m52l649552wm6zh3wtxxxtsjj0g6pnz5ioownznmi8j9"
+IPNS_KEY_PATIENT_LIGHT="k51qzi5uqu5dhv4cblr6kcp2zfbm68jdjvlbor0fgxx3ifega26gnhlm189fpb"
 
-AUTHORITY2_NAME="AUTH2"
-AUTHORITY2_ADDRESS="0xf7a75671d5c56e470Ef40306A0ca1E8dECd7FbF7"
-AUTHORITY2_PRIVATEKEY="0x0a59677ac470f0ca51722be4515f195a20cc72d4ec31fa456956cd3b46da763f"
+IPNS_KEY_CARRIER="k51qzi5uqu5dgm131h44l15ryfsutrnfnf9njisebz1vxjszs56lq6lgq5ib5d"
+IPNS_KEY_CARRIER_LIGHT="k51qzi5uqu5djds2w5q3eyqorhlax8dwbmkie9p1bxoffpcvr5samawccmi8u7"
 
-AUTHORITY3_NAME="AUTH3"
-AUTHORITY3_ADDRESS="0x76Dd4d87d2147a076B065342D7610Fe3A55Cd248"
-AUTHORITY3_PRIVATEKEY="0xf3ab959c7e4d6803eb9783349f52e89c17546f3d9fae5d054d141bce728540ef"
-
-AUTHORITY4_NAME="AUTH4"
-AUTHORITY4_ADDRESS="0x3ca857e3e6C6d7F68944C6FE7EBa6fE28D5ba1aa"
-AUTHORITY4_PRIVATEKEY="0x266e685c4d12ba5549553f1c33ac41f524104ed002c9b99dcf62bcc582d120e8"
-
-CERTIFIER_ADDRESS="0x4f21892f99a0bEC105A6c130c7B0D5613C117A11"
-CERTIFIER_PRIVATEKEY="0x0118552def9b0b3b1963d644bf7dd57456f9ae9597c227de2e1d3ba1a3fd2e74"
-
-# Addresses and private keys of the actors involved in your run below (change the actor names, if need be)
-MANUFACTURER_ADDRESS="0x7364cc4E7F136a16a7c38DE7205B7A5b18f17258"
-MANUFACTURER_PRIVATEKEY="0x2e78ccaac0156ec23652b710c05e3076de558a12addbeb6949817b93c557e857"
-
-INTERNATIONAL_SUPPLIER_ADDRESS="0xa5B6B3729Cf8f377EF6F97d87C49661b36Ed02bB"
-INTERNATIONAL_SUPPLIER_PRIVATEKEY="0x4f81120a31e3acb68d87b242dd0076247e83d08d85cc97b1b8c395ffda9bc43d"
-
-NATIONAL_CUSTOMS_ADDRESS="0xb885E5701a3A4714799eE906f4Aa7C297f16D90a"
-NATIONAL_CUSTOMS_PRIVATEKEY="0xc0df5489a93d9d82a624a789e70fd00fa2c15b4187102a4494d4a2b65b243531"
-
-INTERNATIONAL_CUSTOMS_ADDRESS="0x0882271d553738aB2b238F7a95fa7Ce0DE171EF5"
-INTERNATIONAL_CUSTOMS_PRIVATEKEY="0xb1f87da1bf859936ce7baebc40a8cd309c13eaef22769538510e6ea0a5b64a61"
-
-INTERNATIONAL_CARRIER_ADDRESS="0xaA799c5cF973b4efe8386D4AcEfdAa2BF8e76Ab3"
-INTERNATIONAL_CARRIER_PRIVATEKEY="0x79b5e533324a3a7273616c4586959d9fc78723c1036e86ca1a9c3aaaef6953e2"
+IPNS_KEY_VACCINATIONCENTER="k51qzi5uqu5djmpzv2pw4j3psl7b7n3br5qayuoeyci8g7qm33h55pwwk18tjy"
+IPNS_KEY_VACCINATIONCENTER_LIGHT="k51qzi5uqu5dmael7ht4mi0znho2uob9hnnny3k0425iqvnrdlxoyu4crbgj6e"
 ```
 These pre-built addresses and private keys are from the accounts generated within the Ganache workspace from the Mnemonic of the [simplified start-up](https://github.com/apwbs/MARTSIA-Demo/wiki/Requirements,-installation-and-preliminary-operations#deploy-the-smart-contract-locally-on-ganache).
 
@@ -160,10 +112,10 @@ edo@SPARTA: ./gen_user_certificates.sh --pub src/client/pubkey/publicKey.pem --a
 ```
 Then, run these commands for the CC1 and CC2, respectively.
 ```terminal
-edo@SPARTA: ./gen_user_keys.sh --pub src/teeserver/pubkey/publicKey.pem certified=CCU1
+edo@SPARTA: ./gen_user_certificates.sh --pub src/teeserver/pubkey/publicKey.pem --attributes certified=CCU1
 ```
 ```terminal
-edo@SPARTA: ./gen_user_keys.sh --pub src/tee/pubkey/publicKey.pem certified=CCU2
+edo@SPARTA: ./gen_user_certificates.sh --pub src/tee/pubkey/publicKey.pem --attributes certified=CCU2
 ```
 
 ## Initialize the MARTSIA-Demo application
