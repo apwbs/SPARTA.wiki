@@ -1,5 +1,5 @@
-- [Set up the Certification Authority](#set-the-ca)
-- [Generate public and private keys for users](#generate-users-keys)
+- [Set up the Certification Authority](#set-up-the-certification-authority)
+- [Generate public and private keys for users](#generate-public-and-private-keys-for-users)
 - [Generate certificates for users by the CA](#generate-users-certificates)
 - [Prepare CCU](#prepare-ccu)
 - [Seed exchange phase](#seed-exchange)
