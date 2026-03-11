@@ -1,45 +1,51 @@
-- [Download and run the SPARTA GitHub Repository](#start-the-docker-container)
+- [Download the SPARTA GitHub Repository](#download-the-sparta-github-repository)
+- [Set up the DMN table](#set-up-the-dmn-table)
 - [Generate the SSL Certificates](#generate-the-ssl-certificates)
 - [Set up the smart contract](#set-up-the-smart-contract)
 
-All the following steps have been tested with a machine equipped with a Linux (Ubuntu) operating system distribution. If you use another OS and face some issues, please do not hesitate to contact [edoardo.marangone@uniroma1.it](mailto:edoardo.marangone@uniroma1.it) for help. 
+All the following steps have been tested with a machine equipped with a Linux (Ubuntu) operating system distribution. As a Trusted Execution Environment we resort to an [Intel SGX](https://sgx101.gitbook.io/sgx101/), encoded in Go through the [EGo framework](https://docs.edgeless.systems/ego). If you use another OS and face some issues, please do not hesitate to contact [edoardo.marangone@uniroma1.it](mailto:edoardo.marangone@uniroma1.it) for help. 
 
-### Download and run the SPARTA GitHub Repository
-
+## Download the SPARTA GitHub Repository
 Clone this repo on your computer with 
 ```terminal
+edo@ubuntu-home:~$
 edo@ubuntu-home:~$ git clone https://github.com/apwbs/SPARTA.git
 ```
 In our case, we connect to the TEE with SSH. Then, we move to `SPARTA/sh` folder inside the TEE as from now on that is the environment from which we operate:
 ```terminal
-edo@tee-terminal:~ cd SPARTA/sh
+edo@tee-terminal:~$ cd SPARTA/sh
 ```
-At the end we find ourself in this directorty:
+At the end we find ourself in this directory ready to start:
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$
 ```
 
-**NOTE**: For this Wiki, we assume to have two CCUs, namely CCU1 and CCU2. More information can be found in the paper [A TEE-based Approach for Security and Privacy in Decision Support](https://arxiv.org/abs/2509.02413). So, we  assume to have the terminal `edo@tee-terminal1` for CCU1 and the terminal `edo@tee-terminal2` for CCU2.
+**NOTE**: For this Wiki, we assume to have two TEEs to work with. In the contest of the paper, we call them CCUs, more in detail CCU1 and CCU2. More information can be found in the paper [A TEE-based Approach for Security and Privacy in Decision Support](https://arxiv.org/abs/2509.02413). So, we  assume to have two open terminals: terminal `edo@tee-terminal1:~/SPARTA/sh$` for CCU1, and terminal `edo@tee-terminal2:~/SPARTA/sh$` for CCU2.
 
 ## Set up the DMN table
-To specify the decision logic, we use the DMN tables. Table 4 in the paper shows an example of DMN. The corresponding XML file of that DMN is in [XML file](https://github.com/apwbs/SPARTA/blob/main/src/dmnparser/xmls/running_example.xml). Otherwise, if you want to specify your decision logic follow the instructions below. 
+To specify the decision logic, we use the Decision Model and Notation (DMN) tables. Table 4 in the paper shows the DMN of the running example. The corresponding XML file of that DMN can be found in [XML file](https://github.com/apwbs/SPARTA/blob/main/src/dmnparser/xmls/running_example.xml). Otherwise, if you want to specify your decision logic and obtain the corresponding XML to use in this Wiki, follow the instructions below. 
 
 ### Download and launch Camunda
-[Download Camunda](https://camunda.com/download/modeler/) in a directory of your choice in a normal terminal (not inside the TEE, e.g., `edo@ubuntu-home:~$`). The downloaded file is a `.tar.gz` file (e.g., `camunda-modeler-5.44.0-linux-x64.tar.gz`). Extract the file to obtain the corresponding folder (e.g., `camunda-modeler-5.44.0-linux-x64`; we will refer to it as `$CAMUNDA_DIR`). Then open a new terminal and run the following: 
+[Download Camunda](https://camunda.com/download/modeler/) in a directory of your choice in a `normal terminal` (not inside the TEE, e.g., `edo@ubuntu-home:~$`). The downloaded file has extention `.tar.gz` (e.g., `camunda-modeler-5.44.0-linux-x64.tar.gz`). Extract the file to obtain the corresponding folder (e.g., `camunda-modeler-5.44.0-linux-x64`; we will refer to it as `$CAMUNDA_DIR`). Then open a new normal terminal and run the following:
 ```terminal
 edo@ubuntu-home:~$ cd $CAMUNDA_DIR && cd $CAMUNDA_DIR (two times is correct) 
 ``` 
 At this stage, we can see the executable file of Camunda (e.g., `camunda-modeler`; we will refer to it as `$CAMUNDA_FILE`). Finally, we can launch Camunda:
 ```terminal
-edo@ubuntu-home:/CAMUNDA_DIR#:~$ ./$CAMUNDA_FILE
+edo@ubuntu-home:~/CAMUNDA_DIR$ ./$CAMUNDA_FILE
 ```
 A new Camunda instance should be running now. 
 
 ### Create the DMN table
-Select `DMN diagram` under Camunda 8 in the window. You should see a page simlar to this:
-![alt text](images/Camunda-homepage.png "Title")
+Select `DMN diagram` under Camunda 8 in the window. You should see a page similar to this:
+![alt text](images/Camunda-homepage2.png "Title")
 
-At this point, click on the blu square inside the rectangular. Fill-in the table with the decision logic. If you want to specify FEEL formulas, to perform aggregations, use `context` as the `Type` of the input column (if `context` is not an option in drop-down menu, just write it with the keyboard). Note that the name you give to the DMN table, must be the same you put in the ALFA policy. See [Set up the structs](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-requests-receiver). Click `Edit DRD` to go to the previous page. To see the corresponding XML file, click `XML` at the bottom-left of the camunda window (notice the red circle around it to make it visible). Copy-paste the XML and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the XML file that corresponds to the DMN table of the paper is saved as `running_example.xml`.
+At this point, click on the blu square inside the rectangular (denoted with a blu 1). Then, you should see a page similar to this:
+![alt text](images/DMN-table.png "Title")
+
+Fill-in the table with the decision logic. The final outcome should be similar to Table 4 of the paper. If you want to specify your own FEEL formulas to perform aggregations, use `context` as the `Type` of the input column. The type of the table can me modified when clicking on the green rectangular in the picture. If `context` is not an option in drop-down menu you see when clicking on the green rectangular, just write it with the keyboard. 
+
+Note that the name you give to the DMN table (violet rectangular), must be the same you put in the ALFA policy. See [Set up the requests receiver](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-requests-receiver). Click `Edit DRD` to go to the previous page. To see the corresponding `XML` file, click `XML` at the bottom-left of the camunda window (notice the red rectangular around it with a red 2 to make it visible). Copy-paste the `XML` code and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the `XML` file that corresponds to the DMN table of the paper is saved as `running_example.xml`.
 
 
 ### Transform the DMN table into executable Go code (executed inside the CCU)
