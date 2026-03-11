@@ -1,6 +1,6 @@
 - [Download the SPARTA GitHub Repository](#download-the-sparta-github-repository)
 - [Set up the DMN table](#set-up-the-dmn-table)
-- [Generate the SSL Certificates](#generate-the-ssl-certificates)
+- [Transform the DMN table into executable Go code (executed inside the CCUs)](#generate-the-ssl-certificates)
 - [Set up the smart contract](#set-up-the-smart-contract)
 
 All the following steps have been tested with a machine equipped with a Linux (Ubuntu) operating system distribution. As a Trusted Execution Environment we resort to an [Intel SGX](https://sgx101.gitbook.io/sgx101/), encoded in Go through the [EGo framework](https://docs.edgeless.systems/ego). If you use another OS and face some issues, please do not hesitate to contact [edoardo.marangone@uniroma1.it](mailto:edoardo.marangone@uniroma1.it) for help. 
@@ -40,15 +40,15 @@ A new Camunda instance should be running now.
 Select `DMN diagram` under Camunda 8 in the window. You should see a page similar to this:
 ![alt text](images/Camunda-homepage2.png "Title")
 
-At this point, click on the blu square inside the rectangular (denoted with a blu 1). Then, you should see a page similar to this:
+At this point, click on the blu square inside the blu rectangular (denoted with a blu 1). Then, you should see a page similar to this:
 ![alt text](images/DMN-table.png "Title")
 
-Fill-in the table with the decision logic. The final outcome should be similar to Table 4 of the paper. If you want to specify your own FEEL formulas to perform aggregations, use `context` as the `Type` of the input column. The type of the table can me modified when clicking on the green rectangular in the picture. If `context` is not an option in drop-down menu you see when clicking on the green rectangular, just write it with the keyboard. 
+Fill-in the table with the decision logic. The final outcome should be similar to Table 4 of the paper. If you want to specify your own FEEL formulas to perform aggregations, use `context` as the `Type` of the input column. The type of the table can me modified when clicking on the green rectangular in the picture (denoted with a green 2). If `context` is not an option in drop-down menu you see when clicking on the green rectangular, just write it with the keyboard. 
 
-Note that the name you give to the DMN table (violet rectangular), must be the same you put in the ALFA policy. See [Set up the requests receiver](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-requests-receiver). Click `Edit DRD` to go to the previous page. To see the corresponding `XML` file, click `XML` at the bottom-left of the camunda window (notice the red rectangular around it with a red 2 to make it visible). Copy-paste the `XML` code and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the `XML` file that corresponds to the DMN table of the paper is saved as `running_example.xml`.
+Note that the name you give to the DMN table (violet rectangular with a violet number 3), must be the same you put in the ALFA policy. See [Set up the requests receiver](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-requests-receiver). Click `Edit DRD` to go to the previous page. To see the corresponding `XML` file, click `XML` at the bottom-left of the camunda window (notice the red rectangular around it with a red 4 to make it visible). Copy-paste the `XML` code and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the `XML` file that corresponds to the DMN table of the paper is saved as `running_example.xml`.
 
 
-### Transform the DMN table into executable Go code (executed inside the CCU)
+## Transform the DMN table into executable Go code (executed inside the CCUs)
 To transform the just aforementioned XML file corresponding to a DMN table into Go code which will be executed inside the CCU, move inside the sh folder and then run:
 
 ```terminal
