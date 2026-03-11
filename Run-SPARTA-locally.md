@@ -120,12 +120,10 @@ With `--pub` you pass the ECDSA public key of that user generated in [Generate p
 
 
 
+## Seed exchange
+Before running the CCUs, they need to be compiled and signed. After that, they are ready to exchange the necessary seed. Finally, they are ready to listen to requests from the clients. 
 
-
-
-
-
-## Prepare CCU phase
+### Prepare CCU phase
 As mentioned above, we have two CCUs in this example, so open two different terminals (e.g., `edo@tee-terminal1:~/SPARTA/sh$` for CCU1 and `edo@tee-terminal2:~/SPARTA/sh$` for CCU2).
 
 In such terminals run, respectively:
@@ -139,42 +137,7 @@ edo@tee-terminal2:~/SPARTA/sh$ ./prepare_ccu.sh --ccu ccu2
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## Seed exchange phase
+### Seed exchange between CCUs
 The seed exchange phase is very important since it allows all the involved CCUs to share the same seed that will be used as a base for all the cryptographic keys generation. This is important since in this way the CCUs will generate the keys deterministically, so the CCUs will be interscambiable. To perform the key exchanges as explain in the paper, you must select which CCU generates the seed and sends it to the ohter. Here we assume that CCU1 generates the sends and sends it to CCU2.
 
 ```terminal
@@ -231,6 +194,8 @@ edo@tee-terminal2:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu2 --sender_role ccu2
 
 
 ## Client sending documents
+In this phase, the client sends the documents to the CCUs, so they can encrypt and store on IPFS. In the Decision phase, the CCUs retrieve the data from IPFS, decrypt it and use it to make decisions.
+
 ### Client compile
 Before making requests to the two CCUs, compile the Client. To do so, open a new terminal, move to the sh folder and run:
 
@@ -255,10 +220,11 @@ edo@tee-terminal:~/SPARTA/sh$ ./run_queue.sh
 ```
 
 ### Client sends data
-To send data to the CCU to encrypt it, run:
+To send data to the CCU, run:
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./write_data.sh --function WritePatientData --input_file ../inputfiles/patient.json --ipnsKey Patient
 ```
+With `--function` you specify which function of the DeSObj you want to execute [Set up the DeSObj](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-desobj), with `--input_file` you specify the input JSON file, and with `--ipnsKey` you specify the IPNS key to use as described in [Generate IPNS Keys](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#generate-ipns-keys). 
 
 
 
@@ -276,5 +242,8 @@ To ask for a decision to the CCU, run:
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./decision_suppport.sh --function PatientPrioritizationRE --ipnsKey Patient
 ```
+
+With `--function` you specify which function of the DeSObj you want to execute [Set up the DeSObj](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-desobj) and with `--ipnsKey` you specify the IPNS key to use as described in [Generate IPNS Keys](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#generate-ipns-keys).  
+
 
 That’s it. Have fun!
