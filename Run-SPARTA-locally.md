@@ -8,8 +8,7 @@
 - [Client asks for decision](#client-decision-support)
 
 ## Set up the Certification Authority
-
-The first thing to do is to instantiate the Certification Authority (CA) since it is responsible for generating all users' certificates. To do so, move to the sh folder with:
+The first thing to do is to instantiate the Certification Authority (CA) since it is responsible for generating all users' certificates. To be considered instantiated, the CA must have a private and public Elliptic Curve Digital Signature Algorithm (ECDSA) key pair. To do so, move to the sh folder with:
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ cd sh
 ```
@@ -19,8 +18,25 @@ edo@tee-terminal:~/SPARTA/sh$ sh start_ca.sh
 ```
 In this way, the private and public key of the CA will be generated in `src/certauth/privkey` and `src/certauth/pubkey`, respectively. The CA uses its private key to sign the users' certificates, while its public key will be used to check certificates validity by the other users. 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Generate public and private keys for users
-This key pair is a ECDSA key pair used to sign and verify signatures. In this example, the users will be the Client, the CC1 and the CC2. Starting from the client, run the following the generate public and private keys.
+This key pair is an ECDSA key pair too and it is used to sign and verify signatures. In this example, the users will be the Client, the CC1 and the CC2. Starting from the client, run the following to generate public and private ECDSA keys.
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./gen_user_keys.sh --pub src/client/pubkey/publicKey.pem --priv src/client/privkey/privateKey.pem
 ```
@@ -31,9 +47,38 @@ edo@tee-terminal:~/SPARTA/sh$ ./gen_user_keys.sh --pub src/teeserver/pubkey/publ
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./gen_user_keys.sh --pub src/tee/pubkey/publicKey.pem --priv src/tee/privkey/privateKey.pem
 ```
+With `--pub` and `--priv` you specify the location for the public and private keys, respectively.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Generate certificates for users by the CA
-To generate the certificates for the users (client, CC1 and CC2) with the desired attributes. Change the attributes accordingly to your scenario. An example of such certificate is the listing 1 in the paper. It represents the certificate for the client, and the same attributes are used here. 
+The CA generates X.509 certificates for the users (client, CC1 and CC2). Such certificates are necessary to certify users' attributes and  ECDSA public key. An example is Listing 1 of the paper [A TEE-based Approach for Security and Privacy in Decision Support
+](https://arxiv.org/abs/2509.02413) that represents the certificate for the Central Medical Hub. To generete these certificates run:
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./gen_user_certificates.sh --pub src/client/pubkey/publicKey.pem --attributes IdentificationNumber="IT-001-2000",Role="MedicalHub",Country="Italy",IDCheck=True
 ```
@@ -44,9 +89,44 @@ edo@tee-terminal:~/SPARTA/sh$ ./gen_user_certificates.sh --pub src/teeserver/pub
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./gen_user_certificates.sh --pub src/tee/pubkey/publicKey.pem --attributes certified=CCU2
 ```
+With `--pub` you pass the ECDSA public key of that user generated in [Generate public and private keys for users](https://github.com/apwbs/SPARTA/wiki/Run-SPARTA-locally#generate-public-and-private-keys-for-users). With `--attributes` you specify the attributes for that particular user. For the Decider, we specify the same attributes of Listing 1 of the paper. Change the attributes accordingly to your scenario.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Prepare CCU phase
-As mentioned above, we have two CCUs in this example, so open two different terminals (e.g., `edo@tee-terminal1` for CCU1 and `edo@tee-terminal2` for CCU2).
+As mentioned above, we have two CCUs in this example, so open two different terminals (e.g., `edo@tee-terminal1:~/SPARTA/sh$` for CCU1 and `edo@tee-terminal2:~/SPARTA/sh$` for CCU2).
 
 In such terminals run, respectively:
 ```terminal
@@ -56,6 +136,43 @@ and
 ```terminal
 edo@tee-terminal2:~/SPARTA/sh$ ./prepare_ccu.sh --ccu ccu2
 ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Seed exchange phase
 The seed exchange phase is very important since it allows all the involved CCUs to share the same seed that will be used as a base for all the cryptographic keys generation. This is important since in this way the CCUs will generate the keys deterministically, so the CCUs will be interscambiable. To perform the key exchanges as explain in the paper, you must select which CCU generates the seed and sends it to the ohter. Here we assume that CCU1 generates the sends and sends it to CCU2.
@@ -77,14 +194,49 @@ and
 edo@tee-terminal2:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu2 --sender_role ccu2
 ```
 
-## Client compile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Client sending documents
+### Client compile
 Before making requests to the two CCUs, compile the Client. To do so, open a new terminal, move to the sh folder and run:
 
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./compile_client.sh
 ```
-
-## Client sending documents
 
 **NOTE**: If you closed Ganache, you also need to restart it and keep the Ganache console and its GUI open. Within a default terminal, navigate to the Ganache folder and run
 ```terminal
@@ -107,6 +259,17 @@ To send data to the CCU to encrypt it, run:
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./write_data.sh --function WritePatientData --input_file ../inputfiles/patient.json --ipnsKey Patient
 ```
+
+
+
+
+
+
+
+
+
+
+
 
 ## Client asks for decision
 To ask for a decision to the CCU, run:
