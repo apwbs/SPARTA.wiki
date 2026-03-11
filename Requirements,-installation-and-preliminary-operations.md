@@ -412,7 +412,7 @@ For example, the following picture shows the DMN table of the paper (Table 4).
 And you can see the name of the table: `PatientPrioritizationWithAggr`.
 
 The following is part of the [ALFA policy script](https://github.com/apwbs/SPARTA/blob/main/src/alfaparser/policy.alfa) that specifies this decision to be made inside the CCUs. 
-![alt text](images/alfa_policy.png "Title")
+![alt text](images/alfa_policy1.png "Title")
 
 The name of the policy is `PatientPrioritizationWithAggr` matching the one of the table.
 
