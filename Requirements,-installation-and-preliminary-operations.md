@@ -9,6 +9,13 @@
 
 All the following steps have been tested with a machine equipped with a Linux (Ubuntu) operating system distribution. As a Trusted Execution Environment we resort to an [Intel SGX](https://sgx101.gitbook.io/sgx101/), encoded in Go through the [EGo framework](https://docs.edgeless.systems/ego). If you use another OS and face some issues, please do not hesitate to contact [edoardo.marangone@uniroma1.it](mailto:edoardo.marangone@uniroma1.it) for help. 
 
+
+
+
+
+
+
+
 ## Download the SPARTA GitHub Repository
 Clone this repo on your computer with 
 ```terminal
@@ -24,6 +31,24 @@ edo@tee-terminal:~/SPARTA/sh$
 ```
 
 **NOTE**: For this Wiki, we assume to have two TEEs to work with. In the contest of the paper, we call them CCUs, more in detail CCU1 and CCU2. More information can be found in the paper [A TEE-based Approach for Security and Privacy in Decision Support](https://arxiv.org/abs/2509.02413). So, we  assume to have two open terminals: terminal `edo@tee-terminal1:~/SPARTA/sh$` for CCU1, and terminal `edo@tee-terminal2:~/SPARTA/sh$` for CCU2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Set up the DMN table
 To specify the decision logic, we use the Decision Model and Notation (DMN) tables. Table 4 in the paper shows the DMN of the running example. The corresponding XML file of that DMN can be found in [XML file](https://github.com/apwbs/SPARTA/blob/main/src/dmnparser/xmls/running_example.xml). Otherwise, if you want to specify your decision logic and obtain the corresponding XML to use in this Wiki, follow the instructions below. 
@@ -53,22 +78,71 @@ Fill-in the table with the decision logic. The final outcome should be similar t
 Click `Edit DRD` to go to the previous page. To see the corresponding `XML` file, click `XML` at the bottom-left of the camunda window (notice the red rectangular around it with a red 4 to make it visible). Copy-paste the `XML` code and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the `XML` file that corresponds to the DMN table of the paper is saved as `running_example.xml` in that folder.
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Transform the DMN table into executable Go code (executed inside the CCUs)
-To transform the just aforementioned XML file corresponding to a DMN table into Go code which will be executed inside the CCU, move inside the sh folder and then run:
+The DMN table of the step above specify the decision logic to follow to make decisions. These decisions are made by the CCUs. To allow the CCU to do so, it must run Go code inside it. So, we need to transform the `XML` file of the DMN table into Go code. To transform the just created `XML` file corresponding to a DMN table into Go code which will be executed inside the CCU, move inside the sh folder and then run:
 
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./dmn_parser.sh --xml ../src/dmnparser/xmls/running_example.xml
 ```
 
-The flag `--xml` allows you to specify the XML file input you want to transform into Go code. You will see an output like:
+The flag `--xml` allows you to specify the `XML` input file to transform into Go code. You will see an output like:
 ```terminal
 Generated function written to ../../decisionfunctions/PatientPrioritizationWithAggr.go
 Generated/updated DecisionRegistry at ../../decisionfunctions/registry.go
 ```
-This means that the corresponding Go code is in [`PatientPrioritizationWithAggr.go`](https://github.com/apwbs/SPARTA/blob/main/src/decisionfunctions/PatientPrioritizationWithAggr.go). Then, the [`registry.go`](https://github.com/apwbs/SPARTA/blob/main/src/decisionfunctions/registry.go) script is automatically generated and updated as you create Go code from XML. It is used to allow the code invoke the desired function when asked by the Decider. In this way, everything is automated and you do not need any further action. 
+This means that the corresponding Go code is in [`PatientPrioritizationWithAggr.go`](https://github.com/apwbs/SPARTA/blob/main/src/decisionfunctions/PatientPrioritizationWithAggr.go). The [`registry.go`](https://github.com/apwbs/SPARTA/blob/main/src/decisionfunctions/registry.go) script is automatically generated and updated as you create Go code from XML. It is used to allow the CCU invoke the desired function when asked by the Decider. In this way, everything is automated and you do not need any further action. 
 
-## Set up the structs
-The structs are the data structures the CCU needs to know to handle the data. We assume that the input data is in the format of a JSON file. Considering the running example of the paper and Table 1, you can find a JSON example of a Patient in [patient.json](https://github.com/apwbs/SPARTA/blob/main/src/inputfiles/patient.json). To generate the corresponding Go struct to be used inside the CCU to handle each Patient, do the following:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Set up the structures
+The `structs` are the data structures the CCU needs to know to handle the data. We assume that the input data is in the format of a JSON file. Considering the running example of the paper and Table 1, you can find a JSON example of a Patient in [patient.json](https://github.com/apwbs/SPARTA/blob/main/src/inputfiles/patient.json). To generate the corresponding Go struct to be used inside the CCU to handle each Patient, do the following:
 
 ```terminal
 edo@tee-terminal:~/SPARTA/sh$ ./structgen.sh --struct_name Patient --input_file ../src/inputfiles/patient.json --decision_inputs ../src/dmnparser/xmls/running_example.xml
@@ -76,7 +150,29 @@ edo@tee-terminal:~/SPARTA/sh$ ./structgen.sh --struct_name Patient --input_file 
 
 Here, `--struct_name` allows you to decide the name of the data structure, `--input_file` corresponds to the input JSON file representing a Patient, and `--decision_inputs ` is the `.xml` file of the corresponding DMN table. The latter needs to matched the input columns of the DMN table with the fields of the JSON file.
 
-You will se the resulting Patient structure inside [structs.go](https://github.com/apwbs/SPARTA/blob/main/src/utils/structures/structs.go). As you can notice, also a `Light` version of the same structure is generated. This lighter version is composed by the fields that are necessary for the decision. In this example, `patient.json` has a lot more fields than the necessary ones for making the decision (the columns of the DMN table). To save memory space, as repored in the evaluation phase of the paper, we automatically generate a lighter version of the structure to store only the fields necessary for the decision.
+You will se the resulting Patient structure inside [structs.go](https://github.com/apwbs/SPARTA/blob/main/src/utils/structures/structs.go). As you can notice, also a `Light` version of the same structure is generated. This lighter version is composed by the fields that are necessary for the decision. In this example, `patient.json` has a lot more fields than the necessary ones for making the decision (the columns of the DMN table). To save memory space, as repored in the evaluation phase of the paper, we automatically generate also a lighter version of the structure to store only the fields necessary for the decision.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ## Generate IPNS Keys
@@ -89,6 +185,36 @@ edo@tee-terminal:~/SPARTA/sh$ ./ipns_key_gen.sh --key_name Patient
 ```
 
 With `--key_name` you specify the name of the IPNS Key. In this example, we used the same name of the Structure for easy of use. You will notice that a second IPNS Key with `Light` is automatically created. Both keys are stored in the .env files of the CCUs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Set up the smart contract
 ### Download and launch Ganache
@@ -181,6 +307,45 @@ edo@ubuntu-home:~/SPARTA/sh$ ./deployment.sh
 ```
 and wait for the deployment of the contract on-chain. This script will also put the correct smart contract address into the `.env` files inside the CC1 and CCU2.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Store the IPNS Keys on-chain
 
 To store on-chain the aforementioned generated IPNS Keys, run:
@@ -191,6 +356,51 @@ Where `$CCU#` corresponds to the CCU you want to use to fire the transactions. I
 
 This script automatically looks for all the IPNS Keys inside the `.env` file of the invoked CCU and stores them on-chain.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Set up the requests receiver
 The last thing to instantiate is the script that receives the client's requests. An example is the DeSObj you can find in the Listing 4 of the paper. That Listing 4 shows the corresponding decision function invoked by the user. As specified in the step above, the name of the policy must be the same of the DMN table. For example, the DMN in the step before is named `PatientPrioritizationWithAggr`, so the name in the ALFA policy is policy `PatientPrioritizationWithAggr{ [...] }`. 
 
@@ -200,6 +410,11 @@ edo@tee-terminal:~/SPARTA/sh$ ./desobj_builder.sh --alfa_script ../src/alfaparse
 ```
 
 This script automatically updates the `teeserver_receiver.go` script adding the functions to handle, and generates the `desobj.go` script that actually implements the functions inside the ALFA script.
+
+
+
+
+
 
 
 
