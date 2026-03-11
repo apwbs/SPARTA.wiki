@@ -1,14 +1,17 @@
 - [Download the SPARTA GitHub Repository](#download-the-sparta-github-repository)
 - [Set up the DMN table](#set-up-the-dmn-table)
-- [Transform the DMN table into executable Go code (executed inside the CCUs)](#generate-the-ssl-certificates)
+- [Transform the DMN table into executable Go code (executed inside the CCUs)](#transform-the-dmn-table-into-executable-go-code-executed-inside-the-ccus)
+- [Set up the structs](#set-up-the-structs)
+- [Generate IPNS Keys](#generate-ipns-keys)
 - [Set up the smart contract](#set-up-the-smart-contract)
+- [Store the IPNS Keys on-chain](#store-the-ipns-keys-on-chain)
+- [Set up the requests receiver](#set-up-the-requests-receiver)
 
 All the following steps have been tested with a machine equipped with a Linux (Ubuntu) operating system distribution. As a Trusted Execution Environment we resort to an [Intel SGX](https://sgx101.gitbook.io/sgx101/), encoded in Go through the [EGo framework](https://docs.edgeless.systems/ego). If you use another OS and face some issues, please do not hesitate to contact [edoardo.marangone@uniroma1.it](mailto:edoardo.marangone@uniroma1.it) for help. 
 
 ## Download the SPARTA GitHub Repository
 Clone this repo on your computer with 
 ```terminal
-edo@ubuntu-home:~$
 edo@ubuntu-home:~$ git clone https://github.com/apwbs/SPARTA.git
 ```
 In our case, we connect to the TEE with SSH. Then, we move to `SPARTA/sh` folder inside the TEE as from now on that is the environment from which we operate:
@@ -37,15 +40,17 @@ edo@ubuntu-home:~/CAMUNDA_DIR$ ./$CAMUNDA_FILE
 A new Camunda instance should be running now. 
 
 ### Create the DMN table
-Select `DMN diagram` under Camunda 8 in the window. You should see a page similar to this:
+Select `DMN diagram` under Camunda 8 in the window. Then, you should see a page similar to this:
 ![alt text](images/Camunda-homepage2.png "Title")
 
 At this point, click on the blu square inside the blu rectangular (denoted with a blu 1). Then, you should see a page similar to this:
 ![alt text](images/DMN-table.png "Title")
 
-Fill-in the table with the decision logic. The final outcome should be similar to Table 4 of the paper. If you want to specify your own FEEL formulas to perform aggregations, use `context` as the `Type` of the input column. The type of the table can me modified when clicking on the green rectangular in the picture (denoted with a green 2). If `context` is not an option in drop-down menu you see when clicking on the green rectangular, just write it with the keyboard. 
+Fill-in the table with the decision logic. The final outcome should be similar to Table 4 of the paper. If you want to specify your own FEEL formulas to perform aggregations, use `context` as the `Type` of the input column. The type of the table can be modified when clicking on the green rectangular in the picture (denoted with a green 2). If `context` is not an option in drop-down menu you see when clicking on the green rectangular, just write it with the keyboard. 
 
-Note that the name you give to the DMN table (violet rectangular with a violet number 3), must be the same you put in the ALFA policy. See [Set up the requests receiver](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-requests-receiver). Click `Edit DRD` to go to the previous page. To see the corresponding `XML` file, click `XML` at the bottom-left of the camunda window (notice the red rectangular around it with a red 4 to make it visible). Copy-paste the `XML` code and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the `XML` file that corresponds to the DMN table of the paper is saved as `running_example.xml`.
+**NOTE**: The name you give to the DMN table (violet rectangular with a violet number 3), must be the same you put in the ALFA policy. See [Set up the requests receiver](https://github.com/apwbs/SPARTA/wiki/Requirements,-installation-and-preliminary-operations#set-up-the-requests-receiver). 
+
+Click `Edit DRD` to go to the previous page. To see the corresponding `XML` file, click `XML` at the bottom-left of the camunda window (notice the red rectangular around it with a red 4 to make it visible). Copy-paste the `XML` code and click again the same `XML` button in the bottom left to go back. Create a file and save it with the `.xml` extension inside the [`src/dmnparser/xmls`](https://github.com/apwbs/SPARTA/tree/main/src/dmnparser/xmls) folder. For example, the `XML` file that corresponds to the DMN table of the paper is saved as `running_example.xml` in that folder.
 
 
 ## Transform the DMN table into executable Go code (executed inside the CCUs)
@@ -85,8 +90,8 @@ edo@tee-terminal:~/SPARTA/sh$ ./ipns_key_gen.sh --key_name Patient
 
 With `--key_name` you specify the name of the IPNS Key. In this example, we used the same name of the Structure for easy of use. You will notice that a second IPNS Key with `Light` is automatically created. Both keys are stored in the .env files of the CCUs.
 
-### Set up the smart contract
-#### Download and launch Ganache
+## Set up the smart contract
+### Download and launch Ganache
 [Download Ganache](https://archive.trufflesuite.com/ganache/) in a directory of your choice in a normal terminal (from now on, `$GANACHE_DIR`). The downloaded file is an app-image executable (e.g., `ganache-2.7.1-linux-x86_64.AppImage`; we will refer to it as `$GANACHE_FILE`). Open a new terminal and run the following: 
 ```terminal
 edo@ubuntu-home:~$ cd $GANACHE_DIR && chmod a+x $GANACHE_FILE
@@ -97,7 +102,7 @@ edo@ubuntu-home:/GANACHE_DIR#:~$ ./$GANACHE_FILE
 ```
 A new Ganache instance should be running now. 
 
-#### Deploy the smart contract locally on Ganache
+### Deploy the smart contract locally on Ganache
 Now click 'NEW WORKSPACE' and choose a name of your choice.
 
 For this tutorial, you can initiate Ganache in two ways:
@@ -110,7 +115,7 @@ Finally click on 'START' in the top right-hand corner to launch Ganache. Keep th
 
 The following commands should work without any issues, but if you encounter some IP address or PORT problems, copy the IP of the RPC SERVER, the PORT NUMBER and the NETWORK ID variables (you can see them in the top header of the window, e.g., `127.0.0.1` in `HTTP://127.0.0.1:7545` for the RCP SERVER, `7545` for the PORT NUMBER and `5777` for the NETWORK ID) in the `module.exports[networks][development][host]` configuration value of the `$PATH_TO_REPO_FOLDER/SPARTA/blockchain/truffle-config.js` file (lines 68, 69, 70).
 
-#### Set the environment
+### Set the environment
 After deploying the contract, move to the `SPARTA/src` folder and open the .env file with a text editor as follows
 ```terminal
 edo@SPARTA:src/teeserver#:~$ nano .env
@@ -141,7 +146,7 @@ Here we have the association between private keys and addresses to the core comp
 
 The constants associated with the actors are all in the form `<ACTOR>_ADDRESS` and `<ACTOR>_PRIVATEKEY`.
 
-**Notice** that the private keys are _not_ supposed to be stored in a file in-clear in production environments. We do so in this demo for the sake of simplicity.
+**NOTE**: The private keys are _not_ supposed to be stored in a file in-clear in production environments. We do so in this demo for the sake of simplicity.
 
 By default, the file should appear as follows
 ```python
