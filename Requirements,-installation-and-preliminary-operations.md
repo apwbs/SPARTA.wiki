@@ -30,7 +30,7 @@ At the end we find ourself in this directory ready to start:
 edo@tee-terminal:~/SPARTA/sh$
 ```
 
-**NOTE**: For this Wiki, we assume to have two TEEs to work with. In the contest of the paper, we call them CCUs, more in detail CCU1 and CCU2. More information can be found in the paper [A TEE-based Approach for Security and Privacy in Decision Support](https://arxiv.org/abs/2509.02413). So, we  assume to have two open terminals: terminal `edo@tee-terminal1:~/SPARTA/sh$` for CCU1, and terminal `edo@tee-terminal2:~/SPARTA/sh$` for CCU2.
+**NOTE**: For this Wiki, we assume to have two TEEs to work with. In the contest of the paper, we call them ***Confidential Computing Units (CCUs)***, more in detail CCU1 and CCU2. More information can be found in the paper [A TEE-based Approach for Security and Privacy in Decision Support](https://arxiv.org/abs/2509.02413). So, we  assume to have two open terminals: terminal `edo@tee-terminal1:~/SPARTA/sh$` for CCU1, and terminal `edo@tee-terminal2:~/SPARTA/sh$` for CCU2.
 
 
 
