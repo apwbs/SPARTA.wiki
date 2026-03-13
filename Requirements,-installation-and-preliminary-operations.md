@@ -176,8 +176,8 @@ You will se the resulting Patient structure inside [structs.go](https://github.c
 
 
 ## Generate IPNS Keys
-InterPlanetary File System (IPFS) is a distributed system designed for file storage and access. When a file is uploaded to IPFS, it generates a content-addressed resource locator based on its hash (e.g., QmbPg[...]shTg9). IPFS supports mutable pointers that allow content updates without changing the shared reference. Specifically, InterPlanetary Name System (IPNS) enables the creation of mutable pointers,
-known as IPNS names (or keys). An example is: PatientsWAggrKey:QmbPg[...]shTg9. These keys point to the content-addressed locators, and can be updated with newer locators while retaining the verifiability of content addressing.
+InterPlanetary File System (IPFS) is a distributed system designed for file storage and access. When a file is uploaded to IPFS, it generates a content-addressed resource locator based on its hash (e.g., `QmbPg[...]shTg9`). IPFS supports mutable pointers that allow content updates without changing the shared reference. Specifically, InterPlanetary Name System (IPNS) enables the creation of mutable pointers,
+known as IPNS names (or keys). An example is: `PatientsWAggrKey:QmbPg[...]shTg9`. These keys point to the content-addressed locators, and can be updated with newer locators while retaining the verifiability of content addressing.
 
 [Download IPFS](https://ipfs.tech/). It contains [IPNS](https://docs.ipfs.tech/concepts/ipns/). To install IPFS, [install IPFS](https://docs.ipfs.eth.link/install/command-line/#linux) follow the instructions. 
 
