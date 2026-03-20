@@ -431,4 +431,4 @@ With `--alfa_script` you can specify the input ALFA file you want to process. Th
 
 
 ## All set!
-Congratulations! You have just finished setting up the preliminary operations. Feel free to take a well-deserved moment of pride! Then, read next: [Run SPARTA locally](https://github.com/apwbs/SPARTA/wiki/Run-SPARTA-locally).
+Congratulations! You have just finished setting up the preliminary operations. Feel free to take a well-deserved moment of pride! Then, read next: [Set up SPARTA](https://github.com/apwbs/SPARTA/wiki/2-Set-up-SPARTA).

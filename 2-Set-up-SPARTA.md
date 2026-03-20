@@ -160,7 +160,8 @@ edo@tee-terminal2:~/SPARTA/sh$ ./exchange_seed.sh --ccu ccu2 --sender_role ccu2
 
 
 
-
+## All set!
+Congratulations! You have just finished setting up SPARTA. Feel free to take a well-deserved moment of pride! Then, read the last page: [Run SPARTA](https://github.com/apwbs/SPARTA/wiki/3-Run-SPARTA).
 
 
 
